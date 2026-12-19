@@ -11,7 +11,7 @@ npm run lint        # Node syntax check on server files
 npm run build       # Vite production build for client/
 ```
 
-## Test inventory (17 tests total)
+## Test inventory (20 tests total)
 
 ### `tests/costCalculator.test.js` (8 tests)
 1. **Base monthly cost** — verifies per-token pricing arithmetic (`gpt-6.3-astra`: 1M input @ `$8` + 0.5M output @ `$40` = `$28.00`).
@@ -35,3 +35,8 @@ npm run build       # Vite production build for client/
 2. **Hard daily spend cap & UTC rollover** — blocks when cap is hit, reconciles actual cost cleanly, and resets on a new UTC day.
 3. **Hard `$5.00` ceiling enforcement** — ignores env values above `$5.00/day` and defaults safely when unset.
 4. **Input length validation** — rejects empty, too-short, and oversized (`>1500` char) descriptions.
+
+### `tests/reports.test.js` (3 tests)
+1. **PII stripping** — confirms email, company, and unexpected keys never enter `buildPublicReportPayload()`.
+2. **Dynamic OG SVG generation** — confirms the `1200x630` preview includes branding, savings figures, and no `undefined` placeholders.
+3. **Public report HTML & XSS escaping** — confirms `og:image`, `twitter:card`, and safe HTML escaping on workload labels.
