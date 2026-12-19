@@ -11,7 +11,7 @@ npm run lint        # Node syntax check on server files
 npm run build       # Vite production build for client/
 ```
 
-## Test inventory (13 tests total)
+## Test inventory (17 tests total)
 
 ### `tests/costCalculator.test.js` (8 tests)
 1. **Base monthly cost** — verifies per-token pricing arithmetic (`gpt-6.3-astra`: 1M input @ `$8` + 0.5M output @ `$40` = `$28.00`).
@@ -29,3 +29,9 @@ npm run build       # Vite production build for client/
 3. **Malformed JSON fallback** — returns a clear error without throwing.
 4. **Hallucinated model & provider mismatch rejection** — catches invalid model IDs and wrong provider pairings.
 5. **Out-of-range numeric validation** — rejects invalid shares such as `batchableShare: 1.5`.
+
+### `tests/abuseGuard.test.js` (4 tests)
+1. **Per-IP rate limiter** — blocks after max requests per window, leaves other IPs unaffected, and resets after window expiry.
+2. **Hard daily spend cap & UTC rollover** — blocks when cap is hit, reconciles actual cost cleanly, and resets on a new UTC day.
+3. **Hard `$5.00` ceiling enforcement** — ignores env values above `$5.00/day` and defaults safely when unset.
+4. **Input length validation** — rejects empty, too-short, and oversized (`>1500` char) descriptions.
