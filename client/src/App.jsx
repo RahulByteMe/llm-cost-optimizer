@@ -225,7 +225,7 @@ export default function App() {
             onReplaceAll={(nextLines) => setLines(nextLines)}
           />
           <div className="results-sticky">
-            <Results report={report} />
+            <Results report={report} lines={lines} />
           </div>
         </div>
 

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { formatCurrency, formatPercent } from "../utils/format.js";
 import CostChart from "./CostChart.jsx";
+import LeadCaptureModal from "./LeadCaptureModal.jsx";
 
-export default function Results({ report }) {
-  const [notice, setNotice] = useState("");
+export default function Results({ report, lines: workloadLines }) {
+  const [modalMode, setModalMode] = useState(null);
   const { totals, savingsBand, lines } = report;
 
   return (
@@ -56,9 +57,7 @@ export default function Results({ report }) {
             <button
               type="button"
               className="btn btn-emerald"
-              onClick={() =>
-                setNotice("Lead capture & Meterline call booking connect in the persistence step.")
-              }
+              onClick={() => setModalMode("call")}
             >
               Book a savings call
             </button>
@@ -66,9 +65,7 @@ export default function Results({ report }) {
               type="button"
               className="btn btn-secondary"
               style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,0.3)" }}
-              onClick={() =>
-                setNotice("Email saving & shareable report links connect in the persistence step.")
-              }
+              onClick={() => setModalMode("save")}
             >
               Email me this report
             </button>
@@ -85,9 +82,7 @@ export default function Results({ report }) {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() =>
-              setNotice("Price-drop alert signup connects in the persistence step.")
-            }
+            onClick={() => setModalMode("alert")}
           >
             Tell me when prices drop for my stack
           </button>
@@ -103,19 +98,19 @@ export default function Results({ report }) {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() =>
-              setNotice("Email saving & shareable report links connect in the persistence step.")
-            }
+            onClick={() => setModalMode("save")}
           >
             Save report
           </button>
         </section>
       ) : null}
 
-      {notice ? (
-        <div className="notice" role="status">
-          {notice}
-        </div>
+      {modalMode ? (
+        <LeadCaptureModal
+          mode={modalMode}
+          lines={workloadLines}
+          onClose={() => setModalMode(null)}
+        />
       ) : null}
 
       {/* Lever contribution chart */}
