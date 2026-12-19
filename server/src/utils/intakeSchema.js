@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MODEL_BY_ID, type ProviderId } from "./models";
+import { MODEL_BY_ID } from "../data/models.js";
 
 export const ProviderIdSchema = z.enum([
   "openai",
@@ -41,8 +41,6 @@ export const WorkloadLineSchema = z.object({
   batchableShare: z.number().finite().min(0).max(1),
 });
 
-export type WorkloadLine = z.infer<typeof WorkloadLineSchema>;
-
 export const WorkloadInputSchema = z.object({
   lines: z.array(WorkloadLineSchema).min(1).max(20),
 });
@@ -58,8 +56,6 @@ export const InferableFieldSchema = z.enum([
   "repeatedPrefixShare",
   "batchableShare",
 ]);
-
-export type InferableField = z.infer<typeof InferableFieldSchema>;
 
 export const IntakeLineSchema = z
   .object({
@@ -100,29 +96,18 @@ export const IntakeResponseSchema = z.object({
   assumptions: z.array(z.string().trim().max(240)).max(6).default([]),
 });
 
-export type IntakeResponse = z.infer<typeof IntakeResponseSchema>;
-export type IntakeLine = z.infer<typeof IntakeLineSchema>;
-
-export type ParsedIntakeResult =
-  | { ok: true; data: IntakeResponse }
-  | { ok: false; error: string };
-
-/**
- * Safely parses and validates raw LLM text (JSON string or markdown-fenced JSON)
- * into structured workload lines. Never throws.
- */
-export function parseIntakeResponse(rawText: string): ParsedIntakeResult {
+export function parseIntakeResponse(rawText) {
   if (!rawText || typeof rawText !== "string") {
     return { ok: false, error: "Empty response from intake model." };
   }
 
-  const trimmed = rawText.trim();
-  const unfenced = trimmed
+  const unfenced = rawText
+    .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "")
     .trim();
 
-  let json: unknown;
+  let json;
   try {
     json = JSON.parse(unfenced);
   } catch {
@@ -134,30 +119,23 @@ export function parseIntakeResponse(rawText: string): ParsedIntakeResult {
 
   const parsed = IntakeResponseSchema.safeParse(json);
   if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0];
-    const path = firstIssue?.path.join(".") || "payload";
-    const message = firstIssue?.message || "Invalid schema";
-    return {
-      ok: false,
-      error: `Intake output failed validation at "${path}": ${message}.`,
-    };
+    const first = parsed.error.issues[0];
+    const path = first?.path?.join(".") || "payload";
+    const msg = first?.message || "Invalid schema";
+    return { ok: false, error: `Intake output failed validation at "${path}": ${msg}.` };
   }
 
   return { ok: true, data: parsed.data };
 }
 
-export function createDefaultWorkloadLine(
-  id: string,
-  overrides?: Partial<WorkloadLine>,
-): WorkloadLine {
-  const defaultProvider: ProviderId = "openai";
+export function createDefaultWorkloadLine(id, overrides = {}) {
   return {
     id,
     label: "Main LLM workload",
-    provider: defaultProvider,
+    provider: "openai",
     modelId: "gpt-6.3-astra",
-    requestsPerMonth: 40_000,
-    avgInputTokens: 2_000,
+    requestsPerMonth: 40000,
+    avgInputTokens: 2000,
     avgOutputTokens: 400,
     taskType: "chat",
     qualityRequirement: "good_enough",

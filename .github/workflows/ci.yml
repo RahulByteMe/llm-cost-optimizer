@@ -18,16 +18,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Install dependencies
+      - name: Install root test dependencies
         run: npm ci
 
-      - name: Type-check
-        run: npm run typecheck
+      - name: Install server dependencies
+        run: npm --prefix server ci
 
-      - name: Lint
+      - name: Install client dependencies
+        run: npm --prefix client ci
+
+      - name: Syntax check server
         run: npm run lint
 
       - name: Run unit tests
         run: npm test
+
+      - name: Build client
+        run: npm run build

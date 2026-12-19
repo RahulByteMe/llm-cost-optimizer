@@ -1,63 +1,4 @@
-export type ProviderId =
-  | "openai"
-  | "anthropic"
-  | "google"
-  | "mistral"
-  | "deepseek"
-  | "groq";
-
-export type ModelSizeClass = "flagship" | "mid" | "small";
-
-export type TaskType =
-  | "chat"
-  | "classification"
-  | "summarisation"
-  | "code_generation"
-  | "rag_qa"
-  | "agentic";
-
-export type QualityTier = "frontier" | "strong" | "fast";
-
-export type QualityRequirement = "frontier" | "good_enough" | "cheapest";
-
-export interface ModelPricing {
-  /** USD per 1M standard input tokens */
-  inputPer1M: number;
-  /** USD per 1M standard output tokens */
-  outputPer1M: number;
-  /** Optional long-context threshold in input tokens */
-  longContextThreshold?: number;
-  /** USD per 1M input tokens above longContextThreshold */
-  longInputPer1M?: number;
-  /** USD per 1M output tokens above longContextThreshold */
-  longOutputPer1M?: number;
-  /** USD per 1M tokens to write to prompt cache (0 if implicit/free; null if unsupported) */
-  cacheWritePer1M: number | null;
-  /** USD per 1M tokens read from prompt cache (null if unsupported) */
-  cacheReadPer1M: number | null;
-  /** Long-context cache read rate when applicable */
-  longCacheReadPer1M?: number | null;
-  /** Fraction discount for 24-hour async batch API (0.5 = 50% off; 0 = unsupported) */
-  batchDiscount: number;
-  /** Whether batch discount stacks on top of prompt caching */
-  batchStacksWithCache: boolean;
-}
-
-export interface ModelSpec {
-  id: string;
-  provider: ProviderId;
-  providerName: string;
-  name: string;
-  sizeClass: ModelSizeClass;
-  openWeight: boolean;
-  pricing: ModelPricing;
-  tiers: Record<TaskType, QualityTier>;
-  pricingNote?: string;
-  sourceUrl: string;
-  tradeOff: string;
-}
-
-export const PROVIDER_LABELS: Record<ProviderId, string> = {
+export const PROVIDER_LABELS = {
   openai: "OpenAI",
   anthropic: "Anthropic",
   google: "Google (Gemini)",
@@ -66,7 +7,7 @@ export const PROVIDER_LABELS: Record<ProviderId, string> = {
   groq: "Meta Llama (Groq)",
 };
 
-export const TASK_TYPE_LABELS: Record<TaskType, string> = {
+export const TASK_TYPE_LABELS = {
   chat: "Chat / Support",
   classification: "Classification / Extraction",
   summarisation: "Summarisation",
@@ -75,25 +16,25 @@ export const TASK_TYPE_LABELS: Record<TaskType, string> = {
   agentic: "Agentic / Multi-step",
 };
 
-export const QUALITY_REQUIREMENT_LABELS: Record<QualityRequirement, string> = {
+export const QUALITY_REQUIREMENT_LABELS = {
   frontier: "Must stay frontier",
   good_enough: "Good enough is fine",
   cheapest: "Cheapest that works",
 };
 
-export const MODELS: ModelSpec[] = [
-  // OpenAI — https://openai.com/api/pricing/ (checked 2026-12-19)
+// All prices are USD per 1 million tokens — see PRICING_SOURCES.md (checked 2026-12-19)
+export const MODELS = [
+  // OpenAI
   {
     id: "gpt-6.3-astra",
     provider: "openai",
     providerName: "OpenAI",
     name: "GPT-6.3 Astra",
     sizeClass: "flagship",
-    openWeight: false,
     pricing: {
       inputPer1M: 8.0,
       outputPer1M: 40.0,
-      longContextThreshold: 272_000,
+      longContextThreshold: 272000,
       longInputPer1M: 16.0,
       longOutputPer1M: 60.0,
       cacheWritePer1M: 10.0,
@@ -119,11 +60,10 @@ export const MODELS: ModelSpec[] = [
     providerName: "OpenAI",
     name: "GPT-6.2 Sol",
     sizeClass: "mid",
-    openWeight: false,
     pricing: {
       inputPer1M: 2.0,
       outputPer1M: 10.0,
-      longContextThreshold: 272_000,
+      longContextThreshold: 272000,
       longInputPer1M: 4.0,
       longOutputPer1M: 15.0,
       cacheWritePer1M: 2.5,
@@ -149,11 +89,10 @@ export const MODELS: ModelSpec[] = [
     providerName: "OpenAI",
     name: "GPT-6 Luna",
     sizeClass: "small",
-    openWeight: false,
     pricing: {
       inputPer1M: 0.1,
       outputPer1M: 0.5,
-      longContextThreshold: 272_000,
+      longContextThreshold: 272000,
       longInputPer1M: 0.2,
       longOutputPer1M: 0.75,
       cacheWritePer1M: 0.125,
@@ -171,17 +110,16 @@ export const MODELS: ModelSpec[] = [
       agentic: "fast",
     },
     sourceUrl: "https://openai.com/api/pricing/",
-    tradeOff: "80x cheaper than Astra; ideal for tagging, extraction, and simple routing — weaker on hard reasoning.",
+    tradeOff: "80x cheaper than Astra; great for tagging, extraction, and simple routing.",
   },
 
-  // Anthropic — https://platform.claude.com/docs/en/about-claude/pricing (checked 2026-12-19)
+  // Anthropic
   {
     id: "claude-fable-5.2",
     provider: "anthropic",
     providerName: "Anthropic",
     name: "Claude Fable 5.2",
     sizeClass: "flagship",
-    openWeight: false,
     pricing: {
       inputPer1M: 8.0,
       outputPer1M: 40.0,
@@ -208,7 +146,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Anthropic",
     name: "Claude Opus 5.5",
     sizeClass: "flagship",
-    openWeight: false,
     pricing: {
       inputPer1M: 4.0,
       outputPer1M: 20.0,
@@ -234,7 +171,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Anthropic",
     name: "Claude Sonnet 5.5",
     sizeClass: "mid",
-    openWeight: false,
     pricing: {
       inputPer1M: 2.0,
       outputPer1M: 10.0,
@@ -260,11 +196,10 @@ export const MODELS: ModelSpec[] = [
     providerName: "Anthropic",
     name: "Claude Haiku 5.5",
     sizeClass: "small",
-    openWeight: false,
     pricing: {
       inputPer1M: 0.1,
       outputPer1M: 0.5,
-      longContextThreshold: 100_000,
+      longContextThreshold: 100000,
       longInputPer1M: 0.5,
       longOutputPer1M: 2.5,
       cacheWritePer1M: 0.125,
@@ -283,17 +218,16 @@ export const MODELS: ModelSpec[] = [
     },
     pricingNote: "Prompts above 100K input tokens step up to $0.50 input / $2.50 output per 1M.",
     sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
-    tradeOff: "Ultra-low cost and latency for high-volume extraction; steps up 5x above 100K input tokens.",
+    tradeOff: "Ultra-low cost and latency for high-volume extraction; steps up 5x above 100K tokens.",
   },
 
-  // Google Gemini — https://ai.google.dev/gemini-api/docs/pricing (checked 2026-12-19)
+  // Google (Gemini)
   {
     id: "gemini-4-carbon",
     provider: "google",
     providerName: "Google (Gemini)",
     name: "Gemini 4 Carbon",
     sizeClass: "flagship",
-    openWeight: false,
     pricing: {
       inputPer1M: 4.0,
       outputPer1M: 20.0,
@@ -320,7 +254,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Google (Gemini)",
     name: "Gemini 4 Hydrogen",
     sizeClass: "mid",
-    openWeight: false,
     pricing: {
       inputPer1M: 1.5,
       outputPer1M: 7.5,
@@ -337,7 +270,6 @@ export const MODELS: ModelSpec[] = [
       rag_qa: "strong",
       agentic: "strong",
     },
-    pricingNote: "Implicit context caching applies above 4,096 tokens.",
     sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     tradeOff: "Strong mid-tier option with free implicit caching and 50% Batch/Flex pricing.",
   },
@@ -347,7 +279,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Google (Gemini)",
     name: "Gemini 3.1 Flash-Lite",
     sizeClass: "small",
-    openWeight: false,
     pricing: {
       inputPer1M: 0.25,
       outputPer1M: 1.5,
@@ -368,14 +299,13 @@ export const MODELS: ModelSpec[] = [
     tradeOff: "Dependable high-volume Gemini tier, though pricier per token than GPT-6 Luna or Haiku 5.5.",
   },
 
-  // Mistral AI — https://docs.mistral.ai/getting-started/pricing/ (checked 2026-12-19)
+  // Mistral AI
   {
     id: "mistral-large-4",
     provider: "mistral",
     providerName: "Mistral AI",
     name: "Mistral Large 4",
     sizeClass: "flagship",
-    openWeight: false,
     pricing: {
       inputPer1M: 0.7,
       outputPer1M: 2.1,
@@ -393,7 +323,7 @@ export const MODELS: ModelSpec[] = [
       agentic: "strong",
     },
     sourceUrl: "https://docs.mistral.ai/getting-started/pricing/",
-    tradeOff: "Outstanding value for strong-tier chat, RAG, and coding — 50% batch discount stacks cleanly.",
+    tradeOff: "Great value for strong-tier chat, RAG, and coding — 50% batch discount stacks cleanly.",
   },
   {
     id: "mistral-medium-3.5",
@@ -401,7 +331,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Mistral AI",
     name: "Mistral Medium 3.5",
     sizeClass: "mid",
-    openWeight: false,
     pricing: {
       inputPer1M: 1.5,
       outputPer1M: 7.5,
@@ -420,7 +349,7 @@ export const MODELS: ModelSpec[] = [
     },
     pricingNote: "Priced above Mistral Large 4 on Mistral's current card; rarely the optimal downgrade target.",
     sourceUrl: "https://docs.mistral.ai/getting-started/pricing/",
-    tradeOff: "Solid multimodal mid-tier, but currently pricier than Mistral Large 4 without cached-input rates.",
+    tradeOff: "Solid multimodal mid-tier, currently pricier than Mistral Large 4 without cached-input rates.",
   },
   {
     id: "mistral-small-4",
@@ -428,7 +357,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Mistral AI",
     name: "Mistral Small 4",
     sizeClass: "small",
-    openWeight: false,
     pricing: {
       inputPer1M: 0.15,
       outputPer1M: 0.6,
@@ -446,7 +374,7 @@ export const MODELS: ModelSpec[] = [
       agentic: "fast",
     },
     sourceUrl: "https://docs.mistral.ai/getting-started/pricing/",
-    tradeOff: "Inexpensive hybrid EU-friendly option with 50% batch discount; no published cache-read tier.",
+    tradeOff: "Inexpensive EU-friendly option with 50% batch discount; no published cache-read tier.",
   },
   {
     id: "ministral-3-3b",
@@ -454,7 +382,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Mistral AI",
     name: "Ministral 3 (3B)",
     sizeClass: "small",
-    openWeight: false,
     pricing: {
       inputPer1M: 0.1,
       outputPer1M: 0.1,
@@ -475,14 +402,13 @@ export const MODELS: ModelSpec[] = [
     tradeOff: "Very cheap flat input/output rate for simple bulk jobs; weak on nuanced reasoning.",
   },
 
-  // DeepSeek — https://api-docs.deepseek.com/quick_start/pricing (checked 2026-12-19)
+  // DeepSeek (Peak rates used as conservative baseline)
   {
     id: "deepseek-v4-pro",
     provider: "deepseek",
     providerName: "DeepSeek",
     name: "DeepSeek V4 Pro",
     sizeClass: "flagship",
-    openWeight: true,
     pricing: {
       inputPer1M: 1.32,
       outputPer1M: 3.96,
@@ -499,7 +425,7 @@ export const MODELS: ModelSpec[] = [
       rag_qa: "frontier",
       agentic: "strong",
     },
-    pricingNote: "Modeled at Peak rates ($1.32/$3.96). Off-peak hours (weekends + non-peak UTC) are 50% cheaper.",
+    pricingNote: "Modeled at Peak rates ($1.32/$3.96). Off-peak hours are 50% cheaper.",
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing",
     tradeOff: "Lowest-cost frontier model for non-agentic work; check data-residency policies before switching.",
   },
@@ -509,7 +435,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "DeepSeek",
     name: "DeepSeek Flash (V4.1)",
     sizeClass: "mid",
-    openWeight: true,
     pricing: {
       inputPer1M: 0.3,
       outputPer1M: 1.2,
@@ -531,14 +456,13 @@ export const MODELS: ModelSpec[] = [
     tradeOff: "Huge cache-hit savings and strong everyday quality; no separate 50% Batch API tier.",
   },
 
-  // Meta Llama (Hosted on Groq) — https://console.groq.com/docs/models (checked 2026-12-19)
+  // Meta Llama (Hosted on Groq)
   {
     id: "llama-4-maverick-17b-128e",
     provider: "groq",
     providerName: "Meta Llama (Groq)",
     name: "Llama 4 Maverick (17B-128E)",
     sizeClass: "flagship",
-    openWeight: true,
     pricing: {
       inputPer1M: 0.2,
       outputPer1M: 0.6,
@@ -565,7 +489,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Meta Llama (Groq)",
     name: "Llama 4 Scout (17B-16E)",
     sizeClass: "mid",
-    openWeight: true,
     pricing: {
       inputPer1M: 0.11,
       outputPer1M: 0.34,
@@ -591,7 +514,6 @@ export const MODELS: ModelSpec[] = [
     providerName: "Meta Llama (Groq)",
     name: "Llama 3.1 8B Instant",
     sizeClass: "small",
-    openWeight: true,
     pricing: {
       inputPer1M: 0.05,
       outputPer1M: 0.08,
@@ -613,34 +535,19 @@ export const MODELS: ModelSpec[] = [
   },
 ];
 
-export const MODEL_BY_ID: ReadonlyMap<string, ModelSpec> = new Map(
-  MODELS.map((m) => [m.id, m]),
-);
+export const MODEL_BY_ID = new Map(MODELS.map((m) => [m.id, m]));
 
-export function getModelById(id: string): ModelSpec | undefined {
+export function getModelById(id) {
   return MODEL_BY_ID.get(id);
 }
 
-export function getModelsByProvider(provider: ProviderId): ModelSpec[] {
+export function getModelsByProvider(provider) {
   return MODELS.filter((m) => m.provider === provider);
 }
 
-const TIER_RANK: Record<QualityTier, number> = {
-  fast: 1,
-  strong: 2,
-  frontier: 3,
-};
+const TIER_RANK = { fast: 1, strong: 2, frontier: 3 };
+const REQUIRED_RANK = { cheapest: 1, good_enough: 2, frontier: 3 };
 
-const REQUIRED_TIER_RANK: Record<QualityRequirement, number> = {
-  cheapest: 1,
-  good_enough: 2,
-  frontier: 3,
-};
-
-export function meetsQualityRequirement(
-  model: ModelSpec,
-  taskType: TaskType,
-  requirement: QualityRequirement,
-): boolean {
-  return TIER_RANK[model.tiers[taskType]] >= REQUIRED_TIER_RANK[requirement];
+export function meetsQualityRequirement(model, taskType, requirement) {
+  return TIER_RANK[model.tiers[taskType]] >= REQUIRED_RANK[requirement];
 }

@@ -1,18 +1,18 @@
 # Dependencies
 node_modules/
+client/node_modules/
+server/node_modules/
 
-# Next.js
-.next/
-out/
-next-env.d.ts
+# Build output
+client/dist/
+dist/
 
-# Env files
+# Environment variables
 .env
 .env.local
 .env*.local
-
-# TypeScript
-*.tsbuildinfo
+server/.env
+client/.env
 
 # Testing & logs
 coverage/
