@@ -10,7 +10,7 @@
     "build": "npm --prefix client run build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "node --check server/src/server.js && node --check server/src/routes/costRoutes.js && node --check server/src/utils/costCalculator.js && node --check server/src/utils/intakeSchema.js && node --check server/src/data/models.js"
+    "lint": "node --check server/src/server.js && node --check server/src/routes/costRoutes.js && node --check server/src/routes/intakeRoutes.js && node --check server/src/utils/abuseGuard.js && node --check server/src/utils/intakePrompt.js && node --check server/src/utils/costCalculator.js && node --check server/src/utils/intakeSchema.js && node --check server/src/data/models.js"
   },
   "devDependencies": {
     "vitest": "^3.0.7"
