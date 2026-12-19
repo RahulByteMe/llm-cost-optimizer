@@ -7,6 +7,7 @@ import {
 } from "../data/models.js";
 import { calculateBaseMonthlyCost } from "../utils/costCalculator.js";
 import { formatCurrency, formatRate } from "../utils/format.js";
+import PlainEnglishIntake from "./PlainEnglishIntake.jsx";
 
 const PROVIDERS = Object.keys(PROVIDER_LABELS);
 const TASK_TYPES = Object.keys(TASK_TYPE_LABELS);
@@ -24,12 +25,11 @@ export default function CostCalculator({
   onDuplicate,
   onRemove,
   onAdd,
+  onReplaceAll,
 }) {
   return (
     <div>
-      <div className="intake-box">
-        <strong>Plain-English AI intake (coming next):</strong> Soon you can describe your workload in one sentence (e.g. &ldquo;40k support chats a month on GPT-4-class models&rdquo;) to prefill the form below. The calculator always works manually with AI turned off.
-      </div>
+      <PlainEnglishIntake onApplyLines={onReplaceAll} />
 
       <div className="section-header">
         <h2>Your workloads ({lines.length})</h2>

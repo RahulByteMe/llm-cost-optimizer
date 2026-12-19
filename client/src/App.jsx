@@ -222,6 +222,7 @@ export default function App() {
             onDuplicate={handleDuplicate}
             onRemove={handleRemove}
             onAdd={handleAdd}
+            onReplaceAll={(nextLines) => setLines(nextLines)}
           />
           <div className="results-sticky">
             <Results report={report} />
