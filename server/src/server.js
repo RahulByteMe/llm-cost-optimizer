@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import costRoutes from "./routes/costRoutes.js";
 import intakeRoutes from "./routes/intakeRoutes.js";
+import reportRoutes from "./routes/reportRoutes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -17,6 +18,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api", costRoutes);
 app.use("/api", intakeRoutes);
+app.use(reportRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
