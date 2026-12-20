@@ -82,4 +82,4 @@ npm run build  # Vite production build for client/
 - `client/` — React + Vite frontend (`Navbar.jsx`, `PlainEnglishIntake.jsx`, `CostCalculator.jsx`, `Results.jsx`, `CostChart.jsx`)
 - `server/` — Express API (`costRoutes.js`, `intakeRoutes.js`, `costCalculator.js`, `intakeSchema.js`, `abuseGuard.js`, `intakePrompt.js`)
 - `tests/` — Vitest suites covering cost math, double-counting proof, Zod intake parsing, and abuse protection
-- Required assignment docs at repo root: `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `TESTS.md`, `LANDING_COPY.md`, `BUILD_LOG.md`, `ARCHITECTURE.md` (with `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `RETRO.md`, and `CUSTOMER_CONVERSATIONS.md` planned for the final milestones)
+- Required assignment docs at repo root: `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `TESTS.md`, `LANDING_COPY.md`, `BUILD_LOG.md`, `ARCHITECTURE.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md` (with `RETRO.md` and `CUSTOMER_CONVERSATIONS.md` remaining for the final days)
