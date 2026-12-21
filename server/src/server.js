@@ -5,7 +5,7 @@ import intakeRoutes from "./routes/intakeRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 
 const app = express();
-const PORT = Number(process.env.PORT) || 5000;
+const PORT = Number(process.env.PORT) || 4000;
 const ALLOWED_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
   .split(",")
   .map((o) => o.trim().replace(/\/+$/, ""))

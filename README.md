@@ -32,7 +32,7 @@ Copy `.env.example` to `server/.env` (and optionally `client/.env` for productio
 
 | Variable | Where | Purpose |
 | --- | --- | --- |
-| `PORT` | Server | Express server port (default `5000`) |
+| `PORT` | Server | Express server port (default `4000`) |
 | `CLIENT_ORIGIN` | Server | Allowed CORS origin (default `http://localhost:5173`) |
 | `OPENAI_API_KEY` | Server | Optional key for `POST /api/intake` (app works fully without it) |
 | `INTAKE_MODEL` | Server | Extraction model ID (default `gpt-6-luna`) |
@@ -47,7 +47,7 @@ Copy `.env.example` to `server/.env` (and optionally `client/.env` for productio
 Start the API and client in two terminals:
 
 ```bash
-npm run dev:server   # Express API at http://localhost:5000
+npm run dev:server   # Express API at http://localhost:4000
 npm run dev:client   # React (Vite) UI at http://localhost:5173
 ```
 
