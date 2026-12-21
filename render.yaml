@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: trimline-server
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: INTAKE_DAILY_CAP_USD
+        value: "5.00"
+      - key: INTAKE_MODEL
+        value: gpt-6-luna
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: PUBLIC_SERVER_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
