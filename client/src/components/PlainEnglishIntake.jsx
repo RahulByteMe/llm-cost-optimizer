@@ -5,12 +5,11 @@ import {
   TASK_TYPE_LABELS,
   getModelsByProvider,
 } from "../data/models.js";
+import { apiUrl, parseApiJson } from "../utils/api.js";
 
 const MAX_CHARS = 1500;
 const EXAMPLE_TEXT =
   "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.";
-
-const API_BASE = import.meta.env.VITE_API_URL || "";
 
 function InferredBadge({ show }) {
   if (!show) return null;
@@ -36,13 +35,20 @@ export default function PlainEnglishIntake({ onApplyLines }) {
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/intake`, {
+      const res = await fetch(apiUrl("/api/intake"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ description: trimmed }),
       });
 
-      const payload = await res.json().catch(() => null);
+      const { data: payload, error: parseError } = await parseApiJson(
+        res,
+        "AI intake is unavailable right now. Please use the manual form below.",
+      );
+      if (parseError) {
+        setError(parseError);
+        return;
+      }
       if (!res.ok || !payload?.ok) {
         setError(
           payload?.error ||

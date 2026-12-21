@@ -1,6 +1,5 @@
 import { useState } from "react";
-
-const API_BASE = import.meta.env.VITE_API_URL || "";
+import { apiUrl, parseApiJson } from "../utils/api.js";
 
 const SPEND_BANDS = [
   "",
@@ -42,7 +41,7 @@ export default function LeadCaptureModal({ mode, lines, onClose }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/leads`, {
+      const res = await fetch(apiUrl("/api/leads"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -55,14 +54,23 @@ export default function LeadCaptureModal({ mode, lines, onClose }) {
           lines,
         }),
       });
-      const payload = await res.json().catch(() => null);
+      const { data: payload, error: parseError } = await parseApiJson(
+        res,
+        "Could not save report. Please try again.",
+      );
+      if (parseError) {
+        setError(parseError);
+        return;
+      }
       if (!res.ok || !payload?.ok) {
         setError(payload?.error || "Could not save report. Please try again.");
         return;
       }
       setSaved(payload);
     } catch {
-      setError("Could not reach the server. Please make sure the API server is running.");
+      setError(
+        "Could not reach the API server. Start `npm run dev:server` locally or check VITE_API_URL.",
+      );
     } finally {
       setSubmitting(false);
     }

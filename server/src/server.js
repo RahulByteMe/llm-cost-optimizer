@@ -6,7 +6,10 @@ import reportRoutes from "./routes/reportRoutes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+const ALLOWED_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -18,7 +21,17 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.use(cors({ origin: CLIENT_ORIGIN }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow same-origin / curl requests (no Origin header) and listed origins.
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, "");
+      if (ALLOWED_ORIGINS.includes(normalized)) return callback(null, true);
+      return callback(null, false);
+    },
+  }),
+);
 app.use(express.json({ limit: "64kb" }));
 
 app.get("/api/health", (_req, res) => {
