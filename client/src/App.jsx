@@ -50,7 +50,6 @@ function loadSavedLines() {
       return parsed;
     }
   } catch {
-    // Ignore invalid storage and fall back to default preset
   }
   return DEFAULT_PRESET;
 }
@@ -62,7 +61,6 @@ export default function App() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
     } catch {
-      // Ignore storage quota errors
     }
   }, [lines]);
 
@@ -148,7 +146,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* Social proof (labeled mocked) */}
         <section className="card quotes-section" aria-labelledby="proof-heading">
           <div className="headline-row">
             <h2 id="proof-heading" style={{ margin: 0, fontSize: 18 }}>
@@ -166,7 +163,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* Pricing table */}
         <section id="methodology" className="card methodology-section" aria-labelledby="pricing-heading">
           <h2 id="pricing-heading" style={{ margin: 0, fontSize: 18 }}>
             Verified pricing catalog ({MODELS.length} models, 6 providers)
@@ -206,7 +202,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* FAQ */}
         <section id="faq" className="faq-section" aria-labelledby="faq-heading">
           <h2 id="faq-heading" style={{ textAlign: "center", marginBottom: 16 }}>
             Frequently asked questions

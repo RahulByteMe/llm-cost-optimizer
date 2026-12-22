@@ -1,16 +1,9 @@
-// Abuse protection for the LLM intake endpoint:
-// 1. Maximum input length
-// 2. Per-IP fixed-window rate limiting
-// 3. Hard daily spend cap capped at $5.00 USD/day regardless of env config
-
 export const MAX_INTAKE_CHARS = 1500;
 export const MIN_INTAKE_CHARS = 10;
 export const HARD_MAX_DAILY_CAP_USD = 5.0;
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 export const RATE_LIMIT_MAX_REQUESTS = 10;
 
-// Conservative worst-case cost reservation per request (input + 900 output tokens on gpt-6-luna,
-// with generous buffer so concurrent requests cannot overshoot the daily cap).
 export const ESTIMATED_CALL_COST_USD = 0.005;
 
 export function resolveDailyCapUsd(envValue) {

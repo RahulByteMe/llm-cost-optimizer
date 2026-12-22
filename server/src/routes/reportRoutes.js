@@ -44,7 +44,6 @@ function getAppUrl() {
   return (process.env.CLIENT_ORIGIN || "http://localhost:5173").replace(/\/$/, "");
 }
 
-// POST /api/leads — validates lead + workloads, recomputes cost deterministically, saves & emails report
 router.post("/api/leads", async (req, res) => {
   const rate = leadRateLimiter.check(getClientIp(req));
   if (!rate.allowed) {
@@ -67,7 +66,6 @@ router.post("/api/leads", async (req, res) => {
   const { email, company, role, spendBand, wantsCall, wantsPriceAlerts, lines } =
     parsed.data;
 
-  // Always recompute cost server-side so client payloads can never tamper with savings numbers.
   const result = calculateWorkloadReport(lines);
 
   try {
@@ -108,7 +106,6 @@ router.post("/api/leads", async (req, res) => {
   }
 });
 
-// GET /api/reports/:id — public JSON report (email & company stripped)
 router.get("/api/reports/:id", async (req, res) => {
   try {
     const report = await getPublicReport(req.params.id);
@@ -122,7 +119,6 @@ router.get("/api/reports/:id", async (req, res) => {
   }
 });
 
-// GET /r/:id/og.svg — crisp vector preview
 router.get("/r/:id/og.svg", async (req, res) => {
   try {
     const report = await getPublicReport(req.params.id);
@@ -136,7 +132,6 @@ router.get("/r/:id/og.svg", async (req, res) => {
   }
 });
 
-// GET /r/:id/og.png — real PNG Open Graph image for X/Twitter, Slack, LinkedIn, Discord
 router.get("/r/:id/og.png", async (req, res) => {
   try {
     const report = await getPublicReport(req.params.id);
@@ -151,7 +146,6 @@ router.get("/r/:id/og.png", async (req, res) => {
   }
 });
 
-// GET /r/:id — shareable public report page with full OG + Twitter/X meta tags (no PII)
 router.get("/r/:id", async (req, res) => {
   try {
     const report = await getPublicReport(req.params.id);

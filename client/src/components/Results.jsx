@@ -9,7 +9,6 @@ export default function Results({ report, lines: workloadLines }) {
 
   return (
     <div className="results-stack">
-      {/* Headline numbers */}
       <section className="card headline-card" aria-label="Savings summary">
         <div className="headline-top">
           <div className="headline-row">
@@ -45,7 +44,6 @@ export default function Results({ report, lines: workloadLines }) {
         </div>
       </section>
 
-      {/* Honest dynamic CTA based on savings band */}
       {savingsBand === "high" ? (
         <section className="card cta-high" aria-label="High savings Meterline callout">
           <span className="headline-kicker">Over $1,000/month in savings identified</span>
@@ -113,14 +111,12 @@ export default function Results({ report, lines: workloadLines }) {
         />
       ) : null}
 
-      {/* Lever contribution chart */}
       <CostChart
         currentMonthlyCost={totals.currentMonthlyCost}
         optimizedMonthlyCost={totals.optimizedMonthlyCost}
         levers={totals.levers}
       />
 
-      {/* Per-line breakdown */}
       <section aria-label="Per-workload breakdown">
         <h3 style={{ margin: "4px 0 12px", fontSize: 16 }}>
           Per-workload breakdown &amp; top 3 alternatives
@@ -203,7 +199,6 @@ export default function Results({ report, lines: workloadLines }) {
         ))}
       </section>
 
-      {/* Lever ordering disclosure */}
       <details className="card" style={{ background: "var(--surface-muted)" }}>
         <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13 }}>
           How we avoid double-counting (lever order &amp; assumptions)

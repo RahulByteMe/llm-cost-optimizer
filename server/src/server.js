@@ -24,7 +24,6 @@ app.use((_req, res, next) => {
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow same-origin / curl requests (no Origin header) and listed origins.
       if (!origin) return callback(null, true);
       const normalized = origin.replace(/\/+$/, "");
       if (ALLOWED_ORIGINS.includes(normalized)) return callback(null, true);

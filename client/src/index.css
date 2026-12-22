@@ -60,7 +60,6 @@ code,
   padding: 0 20px;
 }
 
-/* Navbar */
 .navbar {
   position: sticky;
   top: 0;
@@ -130,7 +129,6 @@ code,
   color: var(--ink);
 }
 
-/* Hero */
 .hero {
   text-align: center;
   max-width: 720px;
@@ -169,7 +167,6 @@ code,
   flex-wrap: wrap;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -244,7 +241,6 @@ summary:focus-visible {
   cursor: not-allowed;
 }
 
-/* Preset bar */
 .preset-bar {
   display: flex;
   flex-wrap: wrap;
@@ -289,7 +285,6 @@ summary:focus-visible {
   background: #e7e5dd;
 }
 
-/* Workspace layout */
 .workspace {
   display: grid;
   grid-template-columns: 1fr;
@@ -308,7 +303,6 @@ summary:focus-visible {
   }
 }
 
-/* Cards */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -438,7 +432,6 @@ summary:focus-visible {
   padding-left: 18px;
 }
 
-/* Lead capture modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -514,7 +507,6 @@ summary:focus-visible {
   font-size: 12px;
 }
 
-/* Workload form fields */
 .line-header {
   display: flex;
   align-items: center;
@@ -700,7 +692,6 @@ summary:focus-visible {
   border-style: dashed;
 }
 
-/* Results headline */
 .results-stack {
   display: flex;
   flex-direction: column;
@@ -795,7 +786,6 @@ summary:focus-visible {
   color: var(--emerald);
 }
 
-/* CTA banners */
 .cta-high {
   background: linear-gradient(135deg, #111318, #1e293b);
   color: #fff;
@@ -844,7 +834,6 @@ summary:focus-visible {
   font-weight: 600;
 }
 
-/* Chart */
 .waterfall {
   display: flex;
   height: 16px;
@@ -907,7 +896,6 @@ summary:focus-visible {
   transition: width 0.25s ease;
 }
 
-/* Comparison table */
 .table-wrap {
   overflow-x: auto;
   margin-top: 12px;
@@ -968,7 +956,6 @@ tr.recommended {
   border-color: #fde68a;
 }
 
-/* Social proof & FAQ */
 .quotes-section {
   margin-top: 56px;
 }
@@ -1030,12 +1017,10 @@ tr.recommended {
   margin: 8px 0 0;
 }
 
-/* Methodology modal / section */
 .methodology-section {
   margin-top: 56px;
 }
 
-/* Footer */
 .footer {
   margin-top: 64px;
   border-top: 1px solid var(--border);

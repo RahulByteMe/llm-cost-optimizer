@@ -77,7 +77,6 @@ async function ensurePostgres() {
       CREATE INDEX IF NOT EXISTS idx_leads_report_id ON leads(report_id);
       CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at DESC);
     `).catch((err) => {
-      // Allow subsequent requests to retry if the first connection blipped.
       initPromise = null;
       throw err;
     });
@@ -87,9 +86,6 @@ async function ensurePostgres() {
   return pool;
 }
 
-/**
- * Strips any accidental PII keys before storing or returning a public report.
- */
 export function buildPublicReportPayload({ id, createdAt, workloads, result }) {
   return {
     id,
@@ -164,7 +160,6 @@ export async function saveLeadAndReport({ workloads, result, lead, ip }) {
     return { reportId, storage: "postgres", publicPayload };
   }
 
-  // Local dev fallback when DATABASE_URL is not configured.
   const store = readLocalStore();
   store.reports[reportId] = publicPayload;
   store.leads.push({

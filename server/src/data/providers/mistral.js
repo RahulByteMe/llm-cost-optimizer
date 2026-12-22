@@ -1,4 +1,3 @@
-// Verified pricing — see PRICING_SOURCES.md (checked 2026-12-19)
 export const MISTRAL_MODELS = [
   {
     "id": "mistral-large-4",

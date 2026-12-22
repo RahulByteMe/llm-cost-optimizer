@@ -1,15 +1,12 @@
 import { MODELS, MODEL_BY_ID, meetsQualityRequirement } from "../data/models.js";
 
-// Assumed prompt-cache hit rate on repeated prefix tokens (10% left for TTL expiry / cold starts).
 export const CACHE_HIT_RATE = 0.9;
 
-// Flat committed-use capacity discount modeled for Meterline.
 export const METERLINE_COMMITTED_DISCOUNT = 0.2;
 
 export const HIGH_SAVINGS_THRESHOLD_USD = 1000;
 export const LOW_SAVINGS_THRESHOLD_USD = 50;
 
-// Assumed share of real-time requests a lightweight router can send to a small model.
 export const ROUTING_EASY_SHARE = {
   classification: {
     share: 0.7,
@@ -68,7 +65,6 @@ function calculateCachingSavings(model, line) {
   const prefixTokens = line.requestsPerMonth * line.avgInputTokens * line.repeatedPrefixShare;
   const uncachedCost = (prefixTokens / 1_000_000) * rates.inputPer1M;
 
-  // Implicit caching has no write fee, but misses still bill at standard input.
   const missRate =
     rates.cacheWritePer1M !== null && rates.cacheWritePer1M > 0
       ? rates.cacheWritePer1M
@@ -108,15 +104,6 @@ function buildReason({
   return `${currentModel.name} is already the lowest-cost model meeting your quality tier with no unused caching or batch levers.`;
 }
 
-/**
- * Deterministic, non-double-counting optimization for one workload line.
- * Order:
- *  1. Model downgrade (sets recommended model for every lever below)
- *  2. Prompt caching (on recommended model only)
- *  3. Batch pricing (on remaining post-cache cost for async traffic)
- *  4. Smart routing (on remaining non-batched real-time traffic only)
- *  5. Meterline committed capacity (flat 20% off remaining optimized spend)
- */
 export function optimizeWorkloadLine(line) {
   const currentModel = MODEL_BY_ID.get(line.modelId);
   if (!currentModel) {
@@ -136,14 +123,11 @@ export function optimizeWorkloadLine(line) {
   const recommendedModel = shouldDowngrade ? cheapestEligible.model : currentModel;
   const costAfterDowngrade = shouldDowngrade ? cheapestEligible.monthlyCost : currentMonthlyCost;
 
-  // 1. Model downgrade
   const downgrade = Math.max(0, currentMonthlyCost - costAfterDowngrade);
 
-  // 2. Prompt caching (on recommended model ONLY)
   const caching = Math.min(costAfterDowngrade, calculateCachingSavings(recommendedModel, line));
   const costAfterCaching = Math.max(0, costAfterDowngrade - caching);
 
-  // 3. Batch pricing
   const batchDiscount = recommendedModel.pricing.batchDiscount;
   let batch = 0;
   if (line.batchableShare > 0 && batchDiscount > 0) {
@@ -158,7 +142,6 @@ export function optimizeWorkloadLine(line) {
   batch = Math.min(costAfterCaching, batch);
   const costAfterBatch = Math.max(0, costAfterCaching - batch);
 
-  // 4. Smart routing (only on non-batched real-time traffic remaining after caching)
   const realtimeShare = Math.max(0, 1 - line.batchableShare);
   const routingConfig = ROUTING_EASY_SHARE[line.taskType];
   const cheapestAny = MODELS.map((model) => ({
@@ -182,7 +165,6 @@ export function optimizeWorkloadLine(line) {
   routing = Math.min(costAfterBatch, Math.max(0, routing));
   const costAfterRouting = Math.max(0, costAfterBatch - routing);
 
-  // 5. Meterline committed capacity (20% off remaining optimized bill)
   const committedCapacity = costAfterRouting * METERLINE_COMMITTED_DISCOUNT;
   const optimizedMonthlyCost = Math.max(0, costAfterRouting - committedCapacity);
 

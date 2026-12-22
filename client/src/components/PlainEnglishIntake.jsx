@@ -83,7 +83,6 @@ export default function PlainEnglishIntake({ onApplyLines }) {
       if (!prev) return prev;
       const next = prev.lines.map((item, i) => {
         if (i !== idx) return item;
-        // Once the user edits a field directly, clear its "Inferred" badge.
         const touchedKeys = Object.keys(patch);
         return {
           ...item,

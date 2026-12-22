@@ -29,7 +29,6 @@ export const QUALITY_REQUIREMENT_LABELS = {
   cheapest: "Cheapest that works",
 };
 
-// Combined catalog across all 6 providers — individual rates live in ./providers/
 export const MODELS = [
   ...OPENAI_MODELS,
   ...ANTHROPIC_MODELS,

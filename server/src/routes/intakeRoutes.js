@@ -129,7 +129,6 @@ async function callIntakeProvider({ active, description, signal }) {
 }
 
 router.post("/intake", async (req, res) => {
-  // 1. Validate description length
   const validation = validateIntakeDescription(req.body?.description);
   if (!validation.ok) {
     return res.status(400).json({
@@ -139,7 +138,6 @@ router.post("/intake", async (req, res) => {
     });
   }
 
-  // 2. Per-IP rate limit
   const rate = rateLimiter.check(getClientIp(req));
   if (!rate.allowed) {
     res.set("Retry-After", String(rate.retryAfterSec));
@@ -150,7 +148,6 @@ router.post("/intake", async (req, res) => {
     });
   }
 
-  // 3. Check API key availability (AI optional by design)
   const active = getActiveProvider();
   if (!active) {
     return res.status(503).json({
@@ -160,7 +157,6 @@ router.post("/intake", async (req, res) => {
     });
   }
 
-  // 4. Hard $5/day spend cap reservation
   const budget = spendGuard.reserve();
   if (!budget.allowed) {
     return res.status(429).json({
@@ -170,7 +166,6 @@ router.post("/intake", async (req, res) => {
     });
   }
 
-  // 5. Call configured LLM (Gemini or OpenAI) with strict 10s timeout and JSON mode
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), INTAKE_TIMEOUT_MS);
 

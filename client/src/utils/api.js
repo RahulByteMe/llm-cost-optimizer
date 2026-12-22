@@ -1,15 +1,9 @@
-// Shared API base helper so trailing slashes in VITE_API_URL never create //api/...
 export const API_BASE = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
 
 export function apiUrl(path) {
   return `${API_BASE}${path}`;
 }
 
-/**
- * Parses a fetch response as JSON and returns clear, actionable errors
- * instead of a vague fallback when the backend isn't running or VITE_API_URL
- * is missing on a static host (which returns HTML index.html).
- */
 export async function parseApiJson(res, fallbackMessage) {
   const contentType = res.headers.get("content-type") || "";
   if (contentType.includes("application/json")) {

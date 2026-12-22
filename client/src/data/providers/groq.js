@@ -1,4 +1,3 @@
-// Verified pricing — see PRICING_SOURCES.md (checked 2026-12-19)
 export const GROQ_MODELS = [
   {
     "id": "llama-4-maverick-17b-128e",

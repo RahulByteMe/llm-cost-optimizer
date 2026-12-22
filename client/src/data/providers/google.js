@@ -1,4 +1,3 @@
-// Verified pricing — see PRICING_SOURCES.md (checked 2026-12-19)
 export const GOOGLE_MODELS = [
   {
     "id": "gemini-4-carbon",

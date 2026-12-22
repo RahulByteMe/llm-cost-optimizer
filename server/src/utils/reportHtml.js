@@ -88,7 +88,6 @@ export function renderPublicReportHtml({ publicReport, shareUrl, ogImageUrl, app
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
 
-    <!-- Open Graph / Slack / LinkedIn -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TrimLine by Meterline" />
     <meta property="og:title" content="${escapeHtml(title)}" />
@@ -98,7 +97,6 @@ export function renderPublicReportHtml({ publicReport, shareUrl, ogImageUrl, app
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
-    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />

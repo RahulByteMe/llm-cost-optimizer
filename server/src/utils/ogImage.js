@@ -54,21 +54,17 @@ export function renderReportOgSvg(publicReport) {
   <rect width="1200" height="630" fill="#111318" />
   <rect x="36" y="36" width="1128" height="558" rx="28" fill="#181c24" stroke="#2b313e" stroke-width="2" />
 
-  <!-- Brand -->
   <rect x="80" y="84" width="44" height="44" rx="12" fill="#10b981" />
   <text x="102" y="114" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#042f2e">T</text>
   <text x="140" y="113" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#ffffff">TrimLine</text>
   <text x="276" y="112" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#94a3b8">by Meterline</text>
 
-  <!-- Percentage pill -->
   <rect x="944" y="88" width="176" height="38" rx="19" fill="#064e3b" />
   <text x="1032" y="113" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#6ee7b7">${escapeXml(`${pct}% reduction`)}</text>
 
-  <!-- Headline -->
   <text x="80" y="196" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="600" fill="#6ee7b7" letter-spacing="1.5">ESTIMATED ANNUAL LLM SAVINGS</text>
   <text x="80" y="302" font-family="DejaVu Sans, Arial, sans-serif" font-size="108" font-weight="700" fill="#ffffff">${escapeXml(annual)}</text>
 
-  <!-- Stats row -->
   <text x="80" y="382" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#94a3b8">CURRENT / MO</text>
   <text x="80" y="422" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#e2e8f0">${escapeXml(current)}</text>
 
@@ -78,7 +74,6 @@ export function renderReportOgSvg(publicReport) {
   <text x="720" y="382" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#94a3b8">MONTHLY SAVINGS</text>
   <text x="720" y="422" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#34d399">${escapeXml(monthly)}</text>
 
-  <!-- Stacked bar -->
   <g clip-path="url(#bar-clip)">
     ${seg(remainingW, "#475569")}
     ${seg(downgradeW, "#059669")}
@@ -88,7 +83,6 @@ export function renderReportOgSvg(publicReport) {
     ${seg(meterlineW, "#a7f3d0")}
   </g>
 
-  <!-- Footer -->
   <text x="80" y="546" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#94a3b8">${escapeXml(`${count} workload ${count === 1 ? "line" : "lines"} · Sequential non-double-counting math · No login required`)}</text>
   <text x="1120" y="546" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="600" fill="#cbd5e1">trimline</text>
 </svg>`;
