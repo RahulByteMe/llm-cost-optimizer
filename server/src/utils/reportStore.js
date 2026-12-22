@@ -76,7 +76,11 @@ async function ensurePostgres() {
 
       CREATE INDEX IF NOT EXISTS idx_leads_report_id ON leads(report_id);
       CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at DESC);
-    `);
+    `).catch((err) => {
+      // Allow subsequent requests to retry if the first connection blipped.
+      initPromise = null;
+      throw err;
+    });
   }
 
   await initPromise;

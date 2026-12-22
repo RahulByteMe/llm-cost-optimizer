@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import CostCalculator from "./components/CostCalculator.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Results from "./components/Results.jsx";
-import { MODELS } from "./data/models.js";
+import { MODELS, MODEL_BY_ID } from "./data/models.js";
 import { calculateWorkloadReport } from "./utils/costCalculator.js";
 import { formatRate } from "./utils/format.js";
 
@@ -124,14 +124,38 @@ function makeId() {
   return `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function isValidSavedLine(line) {
+  return (
+    line &&
+    typeof line === "object" &&
+    typeof line.id === "string" &&
+    typeof line.label === "string" &&
+    MODEL_BY_ID.has(line.modelId) &&
+    Number.isFinite(line.requestsPerMonth) &&
+    line.requestsPerMonth > 0 &&
+    Number.isFinite(line.avgInputTokens) &&
+    line.avgInputTokens > 0 &&
+    Number.isFinite(line.avgOutputTokens) &&
+    line.avgOutputTokens > 0 &&
+    Number.isFinite(line.repeatedPrefixShare) &&
+    line.repeatedPrefixShare >= 0 &&
+    line.repeatedPrefixShare <= 1 &&
+    Number.isFinite(line.batchableShare) &&
+    line.batchableShare >= 0 &&
+    line.batchableShare <= 1
+  );
+}
+
 function loadSavedLines() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PRESET;
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(isValidSavedLine)) {
+      return parsed;
+    }
   } catch {
-    // Ignore invalid storage
+    // Ignore invalid storage and fall back to default preset
   }
   return DEFAULT_PRESET;
 }
