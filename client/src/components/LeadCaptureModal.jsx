@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiUrl, parseApiJson } from "../utils/api.js";
 
 const SPEND_BANDS = [
@@ -19,6 +19,16 @@ export default function LeadCaptureModal({ mode, lines, onClose }) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(null);
   const [copied, setCopied] = useState(false);
+  const emailInputRef = useRef(null);
+
+  useEffect(() => {
+    emailInputRef.current?.focus();
+    function onKeyDown(e) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   const isCall = mode === "call";
   const isAlert = mode === "alert";
@@ -88,7 +98,15 @@ export default function LeadCaptureModal({ mode, lines, onClose }) {
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lead-modal-title">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lead-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="modal-card">
         <div className="headline-row" style={{ marginBottom: 6 }}>
           <h3 id="lead-modal-title" style={{ margin: 0, fontSize: 18 }}>
@@ -144,6 +162,7 @@ export default function LeadCaptureModal({ mode, lines, onClose }) {
             <div className="field">
               <label htmlFor="lead-email">Work email (required)</label>
               <input
+                ref={emailInputRef}
                 id="lead-email"
                 type="email"
                 required

@@ -182,10 +182,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
 
                 <div className="review-grid">
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-provider-${line.id}`}>
                       Provider <InferredBadge show={has("provider")} />
                     </label>
                     <select
+                      id={`rev-provider-${line.id}`}
                       value={line.provider}
                       onChange={(e) => {
                         const nextProvider = e.target.value;
@@ -205,10 +206,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-model-${line.id}`}>
                       Model <InferredBadge show={has("modelId")} />
                     </label>
                     <select
+                      id={`rev-model-${line.id}`}
                       value={line.modelId}
                       onChange={(e) =>
                         updateDraftLine(idx, { modelId: e.target.value })
@@ -223,10 +225,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-task-${line.id}`}>
                       Task <InferredBadge show={has("taskType")} />
                     </label>
                     <select
+                      id={`rev-task-${line.id}`}
                       value={line.taskType}
                       onChange={(e) =>
                         updateDraftLine(idx, { taskType: e.target.value })
@@ -241,10 +244,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-req-${line.id}`}>
                       Req / mo <InferredBadge show={has("requestsPerMonth")} />
                     </label>
                     <input
+                      id={`rev-req-${line.id}`}
                       type="number"
                       className="mono"
                       min={1}
@@ -261,10 +265,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-in-${line.id}`}>
                       Input tok <InferredBadge show={has("avgInputTokens")} />
                     </label>
                     <input
+                      id={`rev-in-${line.id}`}
                       type="number"
                       className="mono"
                       min={1}
@@ -281,10 +286,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-out-${line.id}`}>
                       Output tok <InferredBadge show={has("avgOutputTokens")} />
                     </label>
                     <input
+                      id={`rev-out-${line.id}`}
                       type="number"
                       className="mono"
                       min={1}
@@ -301,10 +307,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-quality-${line.id}`}>
                       Quality <InferredBadge show={has("qualityRequirement")} />
                     </label>
                     <select
+                      id={`rev-quality-${line.id}`}
                       value={line.qualityRequirement}
                       onChange={(e) =>
                         updateDraftLine(idx, {
@@ -321,10 +328,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-prefix-${line.id}`}>
                       Prefix % <InferredBadge show={has("repeatedPrefixShare")} />
                     </label>
                     <input
+                      id={`rev-prefix-${line.id}`}
                       type="number"
                       className="mono"
                       min={0}
@@ -342,10 +350,11 @@ export default function PlainEnglishIntake({ onApplyLines }) {
                   </div>
 
                   <div className="field">
-                    <label>
+                    <label htmlFor={`rev-batch-${line.id}`}>
                       Batch % <InferredBadge show={has("batchableShare")} />
                     </label>
                     <input
+                      id={`rev-batch-${line.id}`}
                       type="number"
                       className="mono"
                       min={0}
