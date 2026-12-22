@@ -36,3 +36,10 @@ Honest daily log for **TrimLine** (Meterline LLM Cost Optimizer assignment). Tar
 **Learned:** Testing the form in a real browser immediately uncovered two things unit tests missed: macOS AirPlay silently grabs port `5000` (making Vite proxy calls fail without obvious errors), and generic `"Please try again"` catch messages hide whether the backend is unreachable or returning SPA HTML.
 **Stuck on:** Still need to complete and write up the 3 real 10–15 minute customer interviews in `CUSTOMER_CONVERSATIONS.md`, attach 3+ screenshots + demo video link, and confirm live deployed URLs in `README.md`.
 **Tomorrow:** Final Day 6 wrap-up (`2026-12-23`): replace `TODO`s in `CUSTOMER_CONVERSATIONS.md` with real interview notes, write `RETRO.md`, verify green CI on GitHub and `5+` distinct commit days, and submit the form.
+
+## Day 6 — 2026-12-23
+**Hours worked:** 2
+**Shipped today:** Completed final codebase polish and verification — connected and verified live **Supabase Postgres** (`reports` + `leads` tables auto-created, zero PII leak), **Resend** transactional email (`sent: true`), and **Google Gemini (`gemini-3.1-flash-lite`)** plain-English AI intake (`HTTP 200`, valid Zod JSON, ~$0.0011/call) after switching from an empty-credit OpenAI key. Split `models.js` into per-provider modules, extracted `presets.js` from `App.jsx`, fixed `localStorage` validation crash guard and sticky rejected DB init promise, wrote `RETRO.md` (all 5 questions grounded in real bugs and decisions), and synced `PROMPTS.md`.
+**Learned:** Testing real external keys end-to-end surfaced things mocks never catch — Node needed `--env-file-if-exists=.env`, OpenAI returned `429` with `$0` credits, and `node --watch` does not reload edited `.env` files automatically.
+**Stuck on:** Final manual steps before submitting the Google Form: paste live Vercel + Render URLs, add 3+ screenshots and demo video link to `README.md`, and verify the final word counts / real notes in `CUSTOMER_CONVERSATIONS.md`.
+**Tomorrow:** Submission complete (verify green GitHub Actions CI + `5` distinct commit days in `git log` before sending the form).
