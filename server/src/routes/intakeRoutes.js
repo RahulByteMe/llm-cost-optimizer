@@ -12,14 +12,27 @@ import { parseIntakeResponse } from "../utils/intakeSchema.js";
 const router = Router();
 
 const INTAKE_MODEL = process.env.INTAKE_MODEL || "gpt-6-luna";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
 const INTAKE_TIMEOUT_MS = 10_000;
-const INTAKE_INPUT_RATE_PER_1M = 0.1;
-const INTAKE_OUTPUT_RATE_PER_1M = 0.5;
+const OPENAI_INPUT_RATE_PER_1M = 0.1;
+const OPENAI_OUTPUT_RATE_PER_1M = 0.5;
+const GEMINI_INPUT_RATE_PER_1M = 0.25;
+const GEMINI_OUTPUT_RATE_PER_1M = 1.5;
 
 const rateLimiter = createRateLimiter();
 const spendGuard = createDailySpendGuard({
   dailyCapUsd: resolveDailyCapUsd(process.env.INTAKE_DAILY_CAP_USD),
 });
+
+function getActiveProvider() {
+  if (process.env.GEMINI_API_KEY) {
+    return { provider: "gemini", apiKey: process.env.GEMINI_API_KEY, model: GEMINI_MODEL };
+  }
+  if (process.env.OPENAI_API_KEY) {
+    return { provider: "openai", apiKey: process.env.OPENAI_API_KEY, model: INTAKE_MODEL };
+  }
+  return null;
+}
 
 function getClientIp(req) {
   const forwarded = req.headers["x-forwarded-for"];
@@ -29,26 +42,91 @@ function getClientIp(req) {
   return req.ip || req.socket?.remoteAddress || "unknown";
 }
 
-function calculateActualCallCost(usage) {
+function calculateActualCallCost(provider, usage) {
   if (!usage || typeof usage !== "object") return null;
+  if (provider === "gemini") {
+    const promptTokens = Number(usage.promptTokenCount) || 0;
+    const completionTokens = Number(usage.candidatesTokenCount) || 0;
+    return (
+      (promptTokens / 1_000_000) * GEMINI_INPUT_RATE_PER_1M +
+      (completionTokens / 1_000_000) * GEMINI_OUTPUT_RATE_PER_1M
+    );
+  }
   const promptTokens = Number(usage.prompt_tokens) || 0;
   const completionTokens = Number(usage.completion_tokens) || 0;
   return (
-    (promptTokens / 1_000_000) * INTAKE_INPUT_RATE_PER_1M +
-    (completionTokens / 1_000_000) * INTAKE_OUTPUT_RATE_PER_1M
+    (promptTokens / 1_000_000) * OPENAI_INPUT_RATE_PER_1M +
+    (completionTokens / 1_000_000) * OPENAI_OUTPUT_RATE_PER_1M
   );
 }
 
 router.get("/intake/status", (_req, res) => {
   const status = spendGuard.getStatus();
-  const hasKey = Boolean(process.env.OPENAI_API_KEY);
+  const active = getActiveProvider();
   res.json({
-    enabled: hasKey && status.remainingUsd > 0,
-    configured: hasKey,
+    enabled: Boolean(active) && status.remainingUsd > 0,
+    configured: Boolean(active),
+    provider: active?.provider || null,
+    model: active?.model || null,
     maxInputChars: MAX_INTAKE_CHARS,
     ...status,
   });
 });
+
+async function callIntakeProvider({ active, description, signal }) {
+  const systemPrompt = buildIntakeSystemPrompt();
+
+  if (active.provider === "gemini") {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(active.model)}:generateContent`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": active.apiKey,
+      },
+      signal,
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: description }] }],
+        generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 900,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+    if (!response.ok) return { ok: false, status: response.status };
+    const payload = await response.json();
+    const rawContent = payload?.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text || "")
+      .join("")
+      .trim();
+    return { ok: true, rawContent, usage: payload?.usageMetadata };
+  }
+
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${active.apiKey}`,
+    },
+    signal,
+    body: JSON.stringify({
+      model: active.model,
+      temperature: 0.1,
+      max_tokens: 900,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: description },
+      ],
+    }),
+  });
+  if (!response.ok) return { ok: false, status: response.status };
+  const payload = await response.json();
+  const rawContent = payload?.choices?.[0]?.message?.content;
+  return { ok: true, rawContent, usage: payload?.usage };
+}
 
 router.post("/intake", async (req, res) => {
   // 1. Validate description length
@@ -73,8 +151,8 @@ router.post("/intake", async (req, res) => {
   }
 
   // 3. Check API key availability (AI optional by design)
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+  const active = getActiveProvider();
+  if (!active) {
     return res.status(503).json({
       ok: false,
       fallbackToManual: true,
@@ -92,31 +170,18 @@ router.post("/intake", async (req, res) => {
     });
   }
 
-  // 5. Call LLM with strict timeout and structured JSON output
+  // 5. Call configured LLM (Gemini or OpenAI) with strict 10s timeout and JSON mode
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), INTAKE_TIMEOUT_MS);
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+    const llm = await callIntakeProvider({
+      active,
+      description: validation.value,
       signal: controller.signal,
-      body: JSON.stringify({
-        model: INTAKE_MODEL,
-        temperature: 0.1,
-        max_tokens: 900,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: buildIntakeSystemPrompt() },
-          { role: "user", content: validation.value },
-        ],
-      }),
     });
 
-    if (!response.ok) {
+    if (!llm.ok) {
       return res.status(502).json({
         ok: false,
         fallbackToManual: true,
@@ -124,14 +189,12 @@ router.post("/intake", async (req, res) => {
       });
     }
 
-    const payload = await response.json();
-    const actualCost = calculateActualCallCost(payload?.usage);
+    const actualCost = calculateActualCallCost(active.provider, llm.usage);
     if (actualCost !== null) {
       spendGuard.reconcile(budget.reservedUsd, actualCost);
     }
 
-    const rawContent = payload?.choices?.[0]?.message?.content;
-    const parsed = parseIntakeResponse(rawContent);
+    const parsed = parseIntakeResponse(llm.rawContent);
     if (!parsed.ok) {
       return res.status(422).json({
         ok: false,
@@ -142,6 +205,7 @@ router.post("/intake", async (req, res) => {
 
     return res.json({
       ok: true,
+      provider: active.provider,
       data: parsed.data,
       remainingBudgetUsd: spendGuard.getStatus().remainingUsd,
     });
