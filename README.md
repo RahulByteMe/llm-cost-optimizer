@@ -5,6 +5,7 @@
 - **Live URL:** https://llm-cost-optimizer-ruddy-ten.vercel.app
 - **API URL:** https://trimline-g6d6.onrender.com
 - **Repository:** https://github.com/RahulByteMe/llm-cost-optimizer
+- **Lighthouse (Mobile):** Performance **99** · Accessibility **100** · Best Practices **96**
 - **Demo video:** _Add 60–90s Loom / YouTube walkthrough link before submission_
 
 ## Screenshots
