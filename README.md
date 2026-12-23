@@ -10,13 +10,12 @@
 
 ## Screenshots
 
-> Add 3+ screenshots from the live deployed app in `screenshots/` and link them below before submitting.
-
 | View | Screenshot |
 | --- | --- |
-| Homepage & Calculator | _TODO: add `screenshots/calculator.png`_ |
-| Savings Breakdown & Lever Chart | _TODO: add `screenshots/results.png`_ |
-| Plain-English Intake Review (`Inferred` badges) | _TODO: add `screenshots/intake-review.png`_ |
+| Homepage, Calculator & Meterline CTA | ![Homepage and calculator](screenshots/calculator.jpg) |
+| Headline Savings Report | ![Instant savings report](screenshots/results.png) |
+| Plain-English Intake Review (`INFERRED` badges) | ![Gemini intake review](screenshots/intake-review.jpg) |
+| Extracted Second Workload & Apply Step | ![Extracted nightly tagging workload](screenshots/intake-apply.jpg) |
 
 ## Quick start
 
