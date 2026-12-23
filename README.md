@@ -2,7 +2,8 @@
 
 **TrimLine** is a free, no-login LLM API cost optimizer built for Meterline (a fictional company offering committed-use API capacity and a routing gateway). It helps engineering leads, CTOs, and founders compare published per-token pricing across six providers, find quality-matched model downgrades, apply prompt caching, batch pricing, and smart routing without double-counting, and see how much they could save every month and year.
 
-- **Live URL:** _Add deployed URL after deployment (e.g., `https://trimline.vercel.app`)_
+- **Live URL:** https://llm-cost-optimizer-ruddy-ten.vercel.app
+- **API URL:** https://trimline-g6d6.onrender.com
 - **Repository:** https://github.com/RahulByteMe/llm-cost-optimizer
 - **Demo video:** _Add 60–90s Loom / YouTube walkthrough link before submission_
 
